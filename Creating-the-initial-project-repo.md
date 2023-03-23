@@ -1,3 +1,5 @@
+# Day 1
+
 1. So I started by creating a directory named `job-search-app` then starting a virtual env with python:
     
     ```python
