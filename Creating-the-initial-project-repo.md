@@ -176,7 +176,8 @@
         ❯ docker compose up --build
         open /Users/davidroman/.docker/buildx/current: permission denied
         
-        ![Screenshot 2023-03-23 at 12.38.40 PM.png](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/ba895b1a-5aed-4285-ba8a-26b703cc5c4b/Screenshot_2023-03-23_at_12.38.40_PM.png)
+        <img width="1405" alt="Screenshot 2023-03-23 at 12 38 40 PM" src="https://user-images.githubusercontent.com/60380027/227372257-aff91e08-617d-44e0-99c4-32f113e6c382.png">
+
         
         Which is a similar error I was getting the first day I was trying to do this. 
         
