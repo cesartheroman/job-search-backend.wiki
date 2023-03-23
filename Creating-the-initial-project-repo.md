@@ -1,4 +1,4 @@
-# Day 1
+# Day 1 3/21
 
 1. So I started by creating a directory named `job-search-app` then starting a virtual env with python:
     
@@ -67,7 +67,7 @@
 12. Looks like to actually get this to work, I need to build the image first before trying to use `docker compose -f docker-compose.yml up --build` for whatever reason. But when I use `compose up` again, everything works!!!! UGHHHHH
 13. Never-mind it still didn’t work, I think what will be the easiest is simply to start over from scratch and build out the docker compose and dockerfiles first and then start my django app from that build context like in the tutorial. Let’s see if that works
 
-# Day 2
+# Day 2 3/22
 
 1. Ok resetting, everything I needed to understand what was going on with the `python-dotenv` package since it wasn’t working either. This is what I was doing:
     
@@ -106,7 +106,7 @@
     4. I also published the [[image to the Docker registry](https://hub.docker.com/repository/docker/cesartheroman/job-search-backend/general)](https://hub.docker.com/repository/docker/cesartheroman/job-search-backend/general)
 4. Not really sure how this will work with Docker compose but we’ll see
 
-# Day 3
+# Day 3 3/23
 
 1. Alright, so today I have 2 goals: 
     1. Integrate Postgres with my the Django app
