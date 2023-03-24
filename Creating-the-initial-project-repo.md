@@ -131,11 +131,11 @@
     5. That finally did it! So now that that was solved, let’s run it! `brew services start postgresql` but got an error, looks like this is because each versioned formula has an unversioned alt that is not working properly. Seems the solution is to ignore and run it with the version explicitly— which worked! `brew services start postgresql@15`
     6. From here I’ll be using the [[Postgres Docs](https://www.postgresql.org/docs/15/tutorial-accessdb.html)](https://www.postgresql.org/docs/15/tutorial-accessdb.html) to also guide me but probs won’t be relying on them exclusively. Ok, some stuff was funky, so I decided to simply uninstall and reinstall my Postgres [[following the steps in this blog](https://blog.testdouble.com/posts/2021-01-28-how-to-completely-uninstall-homebrew-postgres/)](https://blog.testdouble.com/posts/2021-01-28-how-to-completely-uninstall-homebrew-postgres/)
         
-    7. <img width="847" alt="Screenshot 2023-03-23 at 10 25 49 AM" src="https://user-images.githubusercontent.com/60380027/227371460-356249ae-e61e-4374-8354-a51c30c2d278.png">  
+        ![Screenshot 2023-03-23 at 10.25.49 AM.png](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/f58a6dc2-9d2e-43e7-9cba-94685258d37a/Screenshot_2023-03-23_at_10.25.49_AM.png)
         
-    8. OK now I’ve been able to login useing `psql postgres` from there I created the role `postgres` with: `CREATE ROLE postgres WITH SUPERUSER CREATEROLE CREATEDB REPLICATION BYPASSRLS;`
-    9. Then I created a test db: Ok so I would try to login as the postgres user I had created and tried to create dbs from there but they would always show up as owned by my root user: `davidroman` finally got it to work and realized there’s a [whole page dedicated to the client `psql`](https://www.postgresql.org/docs/current/app-psql.html) app which is what I’ve been using without necessarily knowing so. Regardless, finally was able to create a db owned by the postgres user called postgres using : `psql -d pgtest -U postgres` where `-d` is the db to use, and `-U` is the user to login with
-    10. OKAY DID I JUST CONNECT?! So I edited the `[settings.py](http://settings.py)` file’s `DATABASE` object to look like the below, pulling in the env vars from my `.env` file:
+    7. OK now I’ve been able to login useing `psql postgres` from there I created the role `postgres` with: `CREATE ROLE postgres WITH SUPERUSER CREATEROLE CREATEDB REPLICATION BYPASSRLS;`
+    8. Then I created a test db: Ok so I would try to login as the postgres user I had created and tried to create dbs from there but they would always show up as owned by my root user: `davidroman` finally got it to work and realized there’s a [whole page dedicated to the client `psql`](https://www.postgresql.org/docs/current/app-psql.html) app which is what I’ve been using without necessarily knowing so. Regardless, finally was able to create a db owned by the postgres user called postgres using : `psql -d pgtest -U postgres` where `-d` is the db to use, and `-U` is the user to login with
+    9. OKAY DID I JUST CONNECT?! So I edited the `[settings.py](http://settings.py)` file’s `DATABASE` object to look like the below, pulling in the env vars from my `.env` file:
         
         ```python
         DATABASES = {
@@ -167,7 +167,7 @@
         POSTGRES_PORT=5432
         ```
         
-    11. HOLY CRAP IT FINALLY WORKS! So all I did was follow the steps in this [[blog to do a simple connection to my local instance of Postgres](https://djangocentral.com/using-postgresql-with-django/)](https://djangocentral.com/using-postgresql-with-django/). I’m not entirely sure what was the difference here, other than using this line: `POSTGRES_ENGINE='django.db.backends.postgresql_psycopg2'` where previously I had only used without the _psycopg2. Let’s try it without it. Hmm, didn’t change anything when I deleted it. Weird. 
+    10. HOLY CRAP IT FINALLY WORKS! So all I did was follow the steps in this [[blog to do a simple connection to my local instance of Postgres](https://djangocentral.com/using-postgresql-with-django/)](https://djangocentral.com/using-postgresql-with-django/). I’m not entirely sure what was the difference here, other than using this line: `POSTGRES_ENGINE='django.db.backends.postgresql_psycopg2'` where previously I had only used without the _psycopg2. Let’s try it without it. Hmm, didn’t change anything when I deleted it. Weird. 
 3. Now that I’ve connected Postgres with my app, I comitted my changes, pushed, and merged into our `main` branch. Next up will be creating a `docker-compose` file to spin up our container that way. This is what gave me super headaches last time. Let’s see how it goes.
     1. One thing that I came across in build my compose file was how to load my `.env` vars. Based on the docs, I should be able to add the `env_file` property, let’s see how it goes. UPDATE: So it looks like 
     2. Also, was looking into the format of the volumes for [[postgres and according to the docs](https://hub.docker.com/_/022689bf-dfd8-408f-9e1c-19acac32e57b)](https://hub.docker.com/_/022689bf-dfd8-408f-9e1c-19acac32e57b), the default location for the data volumes is `/var/lib/postgresql/data` so I include that in my `volumes` def.
@@ -176,8 +176,7 @@
         ❯ docker compose up --build
         open /Users/davidroman/.docker/buildx/current: permission denied
         
-        <img width="1405" alt="Screenshot 2023-03-23 at 12 38 40 PM" src="https://user-images.githubusercontent.com/60380027/227372257-aff91e08-617d-44e0-99c4-32f113e6c382.png">
-
+        ![Screenshot 2023-03-23 at 12.38.40 PM.png](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/ba895b1a-5aed-4285-ba8a-26b703cc5c4b/Screenshot_2023-03-23_at_12.38.40_PM.png)
         
         Which is a similar error I was getting the first day I was trying to do this. 
         
@@ -264,6 +263,153 @@
         
     7. Pushed my changes and everything seems to work!
     8. Also turns out I needed to use `sudo docker compose up` cause I was within the virtual env in python.
+
+## Adding a simple test API Route:
+
+I’ll be using the [[Dango Rest Frameworkj](https://www.django-rest-framework.org/tutorial/quickstart/)](https://www.django-rest-framework.org/tutorial/quickstart/) which I used during my react_django tutorial. This seems to be what Express is to Node. Might be a loose comparison, but that’s what this reminds me of.
+
+So I went ahead and installed `pip install djangorestframework django-cors-headers` because we were getting some CORS errors when making a request from the React front end. I had to make some changes to our `[settings.py](http://settings.py)` file that ended up being:
+
+```python
+INSTALLED_APPS = [
+    ...
+    'corsheaders',
+    'rest_framework',
+    'restapi'
+]
+
+MIDDLEWARE = [
+    ...
+    'corsheaders.middleware.CorsMiddleware'
+]
+
+CORS_ORIGIN_WHITELIST = [
+     'http://localhost:8080'
+]
+```
+
+Once that was done I went ahead and created a new Django “app” by running `django-admin startapp restapi` to create our `restapi` directory. This is where our routes and server logic will live.
+
+From here the tutorial tells me to make a super admin by running `python manage.py createsuperuser --email admin@example.com --username admin` with a password of `admin`. We’ll apparently authenticate later with this user
+
+### Serializers
+
+Last we created some serializers in our newly created `restapi` directory in a file called `[serializers.py](http://serializers.py)` : We’ll use this for data representations
+
+```python
+from django.contrib.auth.models import User, Group
+from rest_framework import serializers
+
+class UserSerializer(serializers.HyperlinkedModelSerializer):
+    class Meta:
+        model = User
+        fields = ['url', 'username', 'email', 'groups']
+
+class GroupSerializer(serializers.HyperlinkedModelSerializer):
+    class Meta:
+        model = Group
+        fields = ['url', 'name']
+```
+
+### **********Views**********
+
+Now that we’ve migrated our db, established a superuser and built out our serializations, we can start on the Views:
+
+```python
+# restapi/serializers.py
+
+from django.shortcuts import render
+from django.contrib.auth.models import User, Group
+from rest_framework import viewsets, permissions
+from restapi.serializers import UserSerializer, GroupSerializer
+
+# Create your views here.
+class UserViewSet(viewsets.ModelViewSet):
+    """
+    API endpoint that allows users to be viewed or edited
+    """
+    queryset = User.objects.all().order_by('-date_joined')
+    serializer_class = UserSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+class GroupViewSet(viewsets.ModelViewSet):
+    """
+    API endpoint that allows groups to be viewed or edited.
+    """
+    queryset = Group.objects.all()
+    serializer_class = GroupSerializer
+    permission_classes = [permissions.IsAuthenticated]
+```
+
+According to the docs, rather that writing multiple views, we’re grouping together all common behavior into classed called `ViewSets` cause we can easily break these down into individual views if needed, but for now keeps it organized and concise. 
+
+### URLs
+
+Let’s wire up the API URLs now. In our `job_search_backend/urls.py` file:
+
+```python
+from django.contrib import admin
+from django.urls import path, include
+from rest_framework import routers
+from restapi import views
+
+router = routers.DefaultRouter()
+router.register(r'users', views.UserViewSet)
+router.register(r'groups', views.GroupViewSet)
+
+# Wire up our API using automatic URL routing
+# Additionally, we include login URLs for the browsable API
+
+urlpatterns = [
+    path('', lambda request: redirect('api/', permanent=True)),
+    path('api/', include(router.urls)),
+    path('api-auth/', include('rest_framework.urls', namespace='rest_framework')),
+    path('admin/', admin.site.urls)
+]
+```
+
+Also ran into a an error that my restapi module wasn’t actually a module. I made sure everything was correctly wired up in my `[settings.py](http://settings.py)` file so I wasn’t understanding what was going on. Turns out the way the tutorial was importing things was breaking my stuff. They were doing `from tutorial.quickstart.serializers`  which made my code look like `from job_search_backend.restapi` all it needed to be was `from restapi import ...` also I was import the `serializers.HyperlinkedModelSerializer` incorrectly as `serializer.HyperlinkedSerializer` which is why I was also getting errors.
+
+After dealing with the errors, everything was all good again! Since we’re using viewsets instead of views, we can automatically generate the URL conf for our API by simply registering the viewsets with a router class
+
+If we need more control over the API URLs we can simply drop down to using regular class-based views, and writing the URL conf explicity. **********************************************************************Need to learn a bit more about this to actually understand what’s going on here.********************************************************************** 
+
+Also we include the default login and logout views for use with the browsable API. Optional but useful if API requires auth. 
+
+### Pagination
+
+To allow pagination, we add this to our `[settings.py](http://settings.py)` file:
+
+```python
+REST_FRAMEWORK = {
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 10
+}
+```
+
+### Testing API
+
+It works! Running `python manage.py runserver` gets our server up and running and making a request to `localthost:8000/api` returns us info!
+
+```python
+http -a admin:password123 http://127.0.0.1:8000/users/
+
+HTTP/1.1 200 OK
+...
+{
+    "count": 2,
+    "next": null,
+    "previous": null,
+    "results": [
+        {
+            "email": "admin@example.com",
+            "groups": [],
+            "url": "http://localhost:8000/users/1/",
+            "username": "paul"
+        },
+    ]
+}
+```
 
 [[awesome-compose/official-documentation-samples/django at master · docker/awesome-compose](https://github.com/docker/awesome-compose/tree/master/official-documentation-samples/django/)](https://github.com/docker/awesome-compose/tree/master/official-documentation-samples/django/)
 
